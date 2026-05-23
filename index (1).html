@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমাদের ফুড</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- কালার থিম ও গ্লোবাল স্টাইল --- */
+        :root {
+            --primary-color: #2ec4b6; 
+            --secondary-color: #ff9f1c; 
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #2b2d42;
+            --danger-color: #e63946;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 60px;
+        }
+
+        /* --- হেডার ও লোগো --- */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #011627);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .cart-icon-btn {
+            position: relative;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background-color: var(--secondary-color);
+            color: white;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        /* --- সার্চ বার --- */
+        .search-container {
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-box {
+            display: flex;
+            background: white;
+            border-radius: 30px;
+            padding: 6px 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 2px solid #e0e0e0;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            padding: 8px;
+            font-size: 16px;
+        }
+
+        .search-box button {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+
+        /* --- অফার ব্যানার --- */
+        .banner-container {
+            padding: 0 15px 15px 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .promo-banner {
+            background: linear-gradient(135deg, #ff9f1c, #ffbf69);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 6px 15px rgba(255, 159, 28, 0.3);
+        }
+
+        .banner-img {
+            width: 40%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .banner-text {
+            width: 60%;
+            padding: 15px;
+            color: white;
+        }
+
+        .banner-text h2 { font-size: 18px; margin-bottom: 5px; }
+        .banner-text p { font-size: 13px; opacity: 0.9; }
+
+        /* --- প্রোডাক্ট গ্রিড (প্রতি লাইনে ২ টি নিশ্চিত করা হয়েছে) --- */
+        .products-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: space-between;
+        }
+
+        .p-title { font-size: 14px; font-weight: bold; margin-bottom: 4px; color: var(--text-color); }
+        .p-weight { font-size: 11px; color: #777; margin-bottom: 6px; }
+        .p-price { font-size: 15px; color: var(--primary-color); font-weight: bold; margin-bottom: 8px; }
+
+        .btn-add-cart {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        /* --- মডাল/পপআপ স্টাইল --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px; right: 15px;
+            font-size: 24px; color: #aaa;
+            cursor: pointer; z-index: 10;
+        }
+
+        /* ডিটেইলস পপআপ */
+        .details-img { width: 100%; height: 200px; object-fit: cover; }
+        .details-body { padding: 20px; }
+        .details-title { font-size: 20px; font-weight: bold; margin-bottom: 5px; }
+        .details-weight { color: #666; margin-bottom: 10px; font-size: 13px; }
+        .details-price { font-size: 18px; color: var(--primary-color); font-weight: bold; margin-bottom: 15px; }
+        .details-desc { font-size: 13px; line-height: 1.5; color: #555; margin-bottom: 20px; background: #f9f9f9; padding: 10px; border-radius: 8px; }
+        
+        .popup-buttons { display: flex; gap: 10px; }
+
+        /* কার্ট আইটেম স্টাইল */
+        .cart-header { padding: 20px; border-bottom: 1px solid #eee; font-size: 18px; font-weight: bold; }
+        .cart-items-list { padding: 15px; max-height: 200px; overflow-y: auto; }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .cart-item-info { flex-grow: 1; margin-left: 10px; }
+        .cart-item-img { width: 40px; height: 40px; object-fit: cover; border-radius: 5px; }
+        
+        .qty-controls { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+        .qty-btn { background: #eee; border: none; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; }
+        .remove-item { color: var(--danger-color); cursor: pointer; margin-left: 10px; }
+        .cart-summary { padding: 20px; border-top: 1px solid #eee; background: #fafafa; }
+        .total-line { display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; margin-bottom: 15px; }
+        
+        /* কাস্টম অর্ডার ফর্ম */
+        .order-form-body { padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; outline: none;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--primary-color); }
+        .order-summary-box { background: #f0fdfa; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 14px; border-left: 4px solid var(--primary-color); }
+
+        .btn-order-now {
+            background-color: var(--secondary-color);
+            color: white; border: none; padding: 12px;
+            border-radius: 8px; font-size: 16px; font-weight: bold;
+            width: 100%; cursor: pointer; text-align: center;
+            display: block; box-shadow: 0 4px 10px rgba(255, 159, 28, 0.2);
+        }
+
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #333; color: white; padding: 10px 20px; border-radius: 20px;
+            font-size: 14px; display: none; z-index: 2000;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-area">
+            <img src="Picsart_26-04-29_00-05-25-119.jpg" alt="Logo" class="brand-logo">
+            <span class="brand-name">আমাদের ফুড</span>
+        </div>
+        <button class="cart-icon-btn" onclick="openCartModal()">
+            <i class="fa-solid fa-basket-shopping"></i>
+            <span class="cart-count" id="cart-count">0</span>
+        </button>
+    </header>
+
+    <div class="search-container">
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="পণ্য খুঁজুন..." oninput="searchProducts()">
+            <button><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+    </div>
+
+    <div class="banner-container">
+        <div class="promo-banner" onclick="openBannerModal()">
+            <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400" alt="Offer" class="banner-img">
+            <div class="banner-text">
+                <h2>ধামাকা অফার!</h2>
+                <p>মোরিঙ্গা ও বিটরুট পাউডারে ১৫% ছাড়। বিস্তারিত দেখতে ক্লিক করুন।</p>
+            </div>
+        </div>
+    </div>
+
+    <main class="products-container" id="products-grid">
+        
+        <div class="product-card" data-name="মেথি মিক্স" onclick="openProductDetails(1, event)">
+            <img src="Picsart_26-05-23_10-37-41-637.png" alt="পণ্য" class="product-img">
+            <div class="product-info">
+                <div class="p-title">মেথি মিক্স </div>
+                <div class="p-weight">১০০ গ্রাম</div>
+                <div class="p-price">৳ ৪৫০</div>
+                <button class="btn-add-cart" onclick="addToCart(1, event)"><i class="fa-solid fa-cart-plus"></i> কার্ট এ্যাড</button>
+            </div>
+        </div>
+
+        <div class="product-card" data-name="মেথি মিক্স" onclick="openProductDetails(2, event)">
+            <img src="Picsart_26-05-23_10-36-46-623.png" alt="পণ্য" class="product-img">
+            <div class="product-info">
+                <div class="p-title">মেথি মিক্স</div>
+                <div class="p-weight">২০০ গ্রাম</div>
+                <div class="p-price">৳ ৮৫০</div>
+                <button class="btn-add-cart" onclick="addToCart(2, event)"><i class="fa-solid fa-cart-plus"></i> কার্ট এ্যাড</button>
+            </div>
+        </div>
+
+        <div class="product-card" data-name="মরিঙ্গা পাউডার" onclick="openProductDetails(3, event)">
+            <img src="1779510362619.jpg" alt="পণ্য" class="product-img">
+            <div class="product-info">
+                <div class="p-title">মরিঙ্গা পাউডার </div>
+                <div class="p-weight">২০০ গ্রাম</div>
+                <div class="p-price">৳ ৬২০</div>
+                <button class="btn-add-cart" onclick="addToCart(3, event)"><i class="fa-solid fa-cart-plus"></i> কার্ট এ্যাড</button>
+            </div>
+        </div>
+
+        <div class="product-card" data-name="প্রাকৃতিক সুন্দরবনের মধু" onclick="openProductDetails(4, event)">
+            <img src="https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=300" alt="পণ্য" class="product-img">
+            <div class="product-info">
+                <div class="p-title">প্রাকৃতিক সুন্দরবনের মধু</div>
+                <div class="p-weight">৫০০ গ্রাম</div>
+                <div class="p-price">৳ 450</div>
+                <button class="btn-add-cart" onclick="addToCart(4, event)"><i class="fa-solid fa-cart-plus"></i> কার্ট এ্যাড</button>
+            </div>
+        </div>
+
+        <div class="product-card" data-name="হিমালয়ান পিঙ্ক সল্ট" onclick="openProductDetails(5, event)">
+            <img src="https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=300" alt="পণ্য" class="product-img">
+            <div class="product-info">
+                <div class="p-title">হিমালয়ান পিঙ্ক সল্ট</div>
+                <div class="p-weight">৫০০ গ্রাম</div>
+                <div class="p-price">৳ 150</div>
+                <button class="btn-add-cart" onclick="addToCart(5, event)"><i class="fa-solid fa-cart-plus"></i> কার্ট এ্যাড</button>
+            </div>
+        </div>
+
+        <div class="product-card" data-name="চিঁয়া সীডস (Chia Seeds)" onclick="openProductDetails(6, event)">
+            <img src="https://images.unsplash.com/photo-1596517173875-1033b0922894?w=300" alt="পণ্য" class="product-img">
+            <div class="product-info">
+                <div class="p-title">চিঁয়া সীডস (Chia Seeds)</div>
+                <div class="p-weight">২৫০ gram</div>
+                <div class="p-price">৳ 280</div>
+                <button class="btn-add-cart" onclick="addToCart(6, event)"><i class="fa-solid fa-cart-plus"></i> কার্ট এ্যাড</button>
+            </div>
+        </div>
+
+        <div class="product-card" data-name="খেজুরের গুড়" onclick="openProductDetails(7, event)">
+            <img src="Picsart_26-05-23_10-38-25-803.png" alt="পণ্য" class="product-img">
+            <div class="product-info">
+                <div class="p-title">লিকুইড ও দানাদার গুড়ের (কম্বো)</div>
+                <div class="p-weight">২ কেজি</div>
+                <div class="p-price">৳ ৭৮০</div>
+                <button class="btn-add-cart" onclick="addToCart(7, event)"><i class="fa-solid fa-cart-plus"></i> কার্ট এ্যাড</button>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="modal" id="details-modal" onclick="closeModalOnOutsideClick(event, 'details-modal')">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('details-modal')">&times;</span>
+            <img src="" id="popup-img" class="details-img" alt="">
+            <div class="details-body">
+                <h3 id="popup-title" class="details-title"></h3>
+                <p id="popup-weight" class="details-weight"></p>
+                <div id="popup-price" class="details-price"></div>
+                <p id="popup-desc" class="details-desc"></p>
+                
+                <div class="popup-buttons">
+                    <button class="btn-add-cart" id="popup-cart-btn" style="padding: 12px;">কার্টে রাখুন</button>
+                    <button class="btn-order-now" id="popup-order-btn" style="flex-grow:1;">সরাসরি অর্ডার</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="cart-modal" onclick="closeModalOnOutsideClick(event, 'cart-modal')">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('cart-modal')">&times;</span>
+            <div class="cart-header"><i class="fa-solid fa-cart-shopping"></i> শপিং কার্ট</div>
+            <div class="cart-items-list" id="cart-items-list"></div>
+            <div class="cart-summary">
+                <div class="total-line">
+                    <span>মোট টাকা:</span>
+                    <span>৳ <span id="cart-total-price">0</span></span>
+                </div>
+                <button class="btn-order-now" onclick="openOrderFormModal('cart')">অর্ডার কনফার্ম করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="order-form-modal" onclick="closeModalOnOutsideClick(event, 'order-form-modal')">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('order-form-modal')">&times;</span>
+            <div class="cart-header"><i class="fa-solid fa-file-invoice"></i> অর্ডারের তথ্য দিন</div>
+            
+            <div class="order-form-body">
+                <div class="order-summary-box">
+                    <strong>আপনার অর্ডার:</strong>
+                    <div id="form-order-details"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>আপনার নাম <span style="color:red">*</span></label>
+                    <input type="text" id="cust-name" placeholder="যেমন: আব্দুল্লাহ" required>
+                </div>
+                <div class="form-group">
+                    <label>মোবাইল নাম্বার <span style="color:red">*</span></label>
+                    <input type="tel" id="cust-phone" placeholder="যেমন: 017XXXXXXXX" required>
+                </div>
+                <div class="form-group">
+                    <label>সম্পূর্ণ ঠিকানা <span style="color:red">*</span></label>
+                    <textarea id="cust-address" rows="3" placeholder="গ্রাম/রোড, থানা, জেলা" required></textarea>
+                </div>
+
+                <button class="btn-order-now" id="btn-final-submit" onclick="submitOrderToGoogle()">অর্ডার চূড়ান্ত করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast-msg">কার্টে যোগ করা হয়েছে!</div>
+
+    <script>
+        // গুগল ফর্ম লিংক ও আইডি ম্যাপ
+        const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfhciGQEVxF7moTR5zgLibjfn4NtFywq2yr3mACCropfqeCYg/viewform?usp=header";
+        const ENTRY_NAME = "entry.2005620554";     
+        const ENTRY_PHONE = "entry.1166974658";    
+        const ENTRY_ADDRESS = "entry.839337160";   
+        const ENTRY_DETAILS = "entry.1065046570";  
+
+        const bannerOfferData = {
+            title: "কম্বো অফার - প্রিমিয়াম হেলথ প্যাক",
+            weight: "৫০০ গ্রাম মোট",
+            price: 650,
+            image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400",
+            desc: "এই অফারে আপনি পাচ্ছেন ২৫০g খাঁটি মোরিঙ্গা পাউডার এবং ২৫০g বিটরুট পাউডার।"
+        };
+
+        // কাস্টমাইজড প্রোডাক্ট ডাটাবেজ (পপআপ ও সার্চের জন্য)
+        const products = [
+            { id: 1, name: "মেথি মিক্স ", weight: "১০০ গ্রাম", price: 450, image: "Picsart_26-05-23_10-37-41-637.png", desc: "শতভাগ প্রাকৃতিক উপাদান থেকে তৈরি মেথি মিক্স পাউডার " },
+            { id: 2, name: "মেথি মিক্স", weight: "২০০ গ্রাম", price: 850, image: "Picsart_26-05-23_10-36-46-623.png", desc: "রক্তস্বল্পতা দূর করতে এবং এনার্জি বুস্ট করতে দারুণ উপকারী।" },
+            { id: 3, name: "মরিঙ্গা পাউডার ", weight: "২০০ গ্রাম", price: 620, image: "1779510362619.jpg", desc: "​কমলার চেয়ে ৭ গুণ বেশি ভিটামিন সি আছে ।" },
+            { id: 4, name: "প্রাকৃতিক সুন্দরবনের মধু", weight: "৫০০ গ্রাম", price: 450, image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=300", desc: "সুন্দরবনের খাঁটি খলিশা ফুলের মধু।" },
+            { id: 5, name: "হিমালয়ান পিঙ্ক সল্ট", weight: "৫০০ গ্রাম", price: 150, image: "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=300", desc: "সাধারণ লবণের চেয়ে স্বাস্থ্যকর খনিজ সমৃদ্ধ পিঙ্ক সল্ট।" },
+            { id: 6, name: "চিঁয়া সীডস (Chia Seeds)", weight: "২৫০ গ্রাম", price: 280, image: "https://images.unsplash.com/photo-1596517173875-1033b0922894?w=300", desc: "ওজন নিয়ন্ত্রণ ও ওমেগা-৩ এর চমৎকার উৎস।" },
+            { id: 7, name: "লিকুইড ও দানাদার গুড়ের (কম্বো)", weight: "২কেজি", price: 780, image: "Picsart_26-05-23_10-38-25-803.png", desc: "স্বল্প মূল্যে পাচ্ছেন বছরের নতুন খাঁটি ২ কেজি গুড়। 👉 ১ কেজি লিকুইড ঝোলা গুড়       ।  ১০০% খাঁটি গুড়।  👉 ১ কেজি দানাদার গুড়।১০০% খাঁটি গু। " }
+        ];
+
+        let cart = [];
+        let currentOrderType = ''; 
+        let currentDirectItem = null;
+
+        // সার্চ ফাংশনালিটি
+        function searchProducts() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const cards = document.querySelectorAll('.product-card');
+            
+            cards.forEach(card => {
+                const name = card.getAttribute('data-name').toLowerCase();
+                if(name.includes(query)) {
+                    card.style.display = "flex";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+
+        function openProductDetails(id, event) {
+            if(event.target.tagName === 'BUTTON' || event.target.closest('button')) return;
+            const product = products.find(p => p.id === id);
+            if(!product) return;
+
+            document.getElementById('popup-img').src = product.image;
+            document.getElementById('popup-title').innerText = product.name;
+            document.getElementById('popup-weight').innerText = `ওজন: ${product.weight}`;
+            document.getElementById('popup-price').innerText = `মূল্য: ৳ ${product.price}`;
+            document.getElementById('popup-desc').innerText = product.desc;
+
+            document.getElementById('popup-cart-btn').onclick = function() { addToCart(product.id); closeModal('details-modal'); };
+            document.getElementById('popup-order-btn').onclick = function() {
+                currentOrderType = 'direct';
+                currentDirectItem = { name: product.name, price: product.price, weight: product.weight };
+                closeModal('details-modal');
+                openOrderFormModal('direct');
+            };
+            openModal('details-modal');
+        }
+
+        function openBannerModal() {
+            document.getElementById('popup-img').src = bannerOfferData.image;
+            document.getElementById('popup-title').innerText = bannerOfferData.title;
+            document.getElementById('popup-weight').innerText = `ওজন: ${bannerOfferData.weight}`;
+            document.getElementById('popup-price').innerText = `স্পেশাল মূল্য: ৳ ${bannerOfferData.price}`;
+            document.getElementById('popup-desc').innerText = bannerOfferData.desc;
+
+            document.getElementById('popup-cart-btn').onclick = function() {
+                addCustomItemToCart({ name: bannerOfferData.title, price: bannerOfferData.price, image: bannerOfferData.image, weight: bannerOfferData.weight });
+                closeModal('details-modal');
+            };
+            document.getElementById('popup-order-btn').onclick = function() {
+                currentOrderType = 'direct';
+                currentDirectItem = { name: bannerOfferData.title, price: bannerOfferData.price, weight: bannerOfferData.weight };
+                closeModal('details-modal');
+                openOrderFormModal('direct');
+            };
+            openModal('details-modal');
+        }
+
+        function addToCart(id, event) {
+            if(event) event.stopPropagation();
+            const product = products.find(p => p.id === id);
+            const existingItem = cart.find(item => item.id === id);
+            if(existingItem) { existingItem.qty++; } else { cart.push({ ...product, qty: 1 }); }
+            updateCartUI();
+            showToast("পণ্যটি কার্টে যোগ করা হয়েছে!");
+        }
+
+        function addCustomItemToCart(item) {
+            const existingItem = cart.find(c => c.name === item.name);
+            if(existingItem) { existingItem.qty++; } else { cart.push({ id: Date.now(), name: item.name, price: item.price, image: item.image, weight: item.weight, qty: 1 }); }
+            updateCartUI();
+            showToast("অফারটি কার্টে যোগ করা হয়েছে!");
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.reduce((acc, item) => acc + item.qty, 0);
+            const list = document.getElementById('cart-items-list');
+            list.innerHTML = "";
+            let total = 0;
+            cart.forEach(item => {
+                total += (item.price * item.qty);
+                list.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="" class="cart-item-img">
+                        <div class="cart-item-info">
+                            <div style="font-weight:bold; font-size:13px;">${item.name}</div>
+                            <div style="font-size:11px; color:#666;">৳ ${item.price} (${item.weight})</div>
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+                                <span>${item.qty}</span>
+                                <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                        <div style="font-weight:bold; font-size:14px;">৳ ${item.price * item.qty}</div>
+                        <i class="fa-solid fa-trash remove-item" onclick="removeFromCart(${item.id})"></i>
+                    </div>
+                `;
+            });
+            document.getElementById('cart-total-price').innerText = total;
+        }
+
+        function changeQty(id, change) {
+            const item = cart.find(c => c.id === id);
+            if(item) { item.qty += change; if(item.qty <= 0) { removeFromCart(id); } else { updateCartUI(); } }
+        }
+
+        function removeFromCart(id) { cart = cart.filter(c => c.id !== id); updateCartUI(); }
+        function openModal(modalId) { document.getElementById(modalId).style.display = 'flex'; }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+        function openCartModal() { openModal('cart-modal'); }
+        function closeModalOnOutsideClick(event, modalId) { if(event.target.id === modalId) closeModal(modalId); }
+        function showToast(msg) { const toast = document.getElementById('toast-msg'); toast.innerText = msg; toast.style.display = 'block'; setTimeout(() => { toast.style.display = 'none'; }, 2000); }
+
+        function openOrderFormModal(type) {
+            currentOrderType = type;
+            if(type === 'cart' && cart.length === 0) { alert("আপনার কার্ট খালি!"); return; }
+            if(type === 'cart') closeModal('cart-modal');
+
+            const summaryDiv = document.getElementById('form-order-details');
+            if(type === 'direct') {
+                summaryDiv.innerHTML = `${currentDirectItem.name} (${currentDirectItem.weight}) - ১টি = ৳ ${currentDirectItem.price}`;
+            } else {
+                let text = '';
+                cart.forEach(item => { text += `• ${item.name} (${item.qty} টি)<br>`; });
+                text += `<strong>সর্বমোট: ৳ ${document.getElementById('cart-total-price').innerText}</strong>`;
+                summaryDiv.innerHTML = text;
+            }
+            openModal('order-form-modal');
+        }
+
+        function submitOrderToGoogle() {
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+
+            if(!name || !phone || !address) {
+                alert("অনুগ্রহ করে সব তথ্য সঠিকভাবে পূরণ করুন।");
+                return;
+            }
+
+            let productDetailsText = "";
+            if(currentOrderType === 'direct') {
+                productDetailsText = `পণ্য: ${currentDirectItem.name} (${currentDirectItem.weight}) - ১টি, মোট মূল্য: ৳ ${currentDirectItem.price}`;
+            } else {
+                cart.forEach((item, i) => {
+                    productDetailsText += `${i+1}. ${item.name} (${item.weight}) x ${item.qty}টি = ৳ ${item.price * item.qty}\n`;
+                });
+                productDetailsText += `সর্বমোট বিল: ৳ ${document.getElementById('cart-total-price').innerText}`;
+            }
+
+            const formData = new FormData();
+            formData.append(ENTRY_NAME, name);
+            formData.append(ENTRY_PHONE, phone);
+            formData.append(ENTRY_ADDRESS, address);
+            formData.append(ENTRY_DETAILS, productDetailsText);
+
+            document.getElementById('btn-final-submit').innerText = "অর্ডার সাবমিট হচ্ছে...";
+            document.getElementById('btn-final-submit').disabled = true;
+
+            fetch(GOOGLE_FORM_URL, {
+                method: "POST",
+                mode: "no-cors",
+                body: formData
+            }).then(() => {
+                alert("আপনার অর্ডারটি সফলভাবে সাবমিট হয়েছে! ধন্যবাদ।");
+                clearFormAndCart();
+            }).catch(err => {
+                alert("অর্ডার করতে সমস্যা হচ্ছে, আবার চেষ্টা করুন।");
+                console.error(err);
+                document.getElementById('btn-final-submit').innerText = "অর্ডার চূড়ান্ত করুন";
+                document.getElementById('btn-final-submit').disabled = false;
+            });
+        }
+
+        function clearFormAndCart() {
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-phone').value = '';
+            document.getElementById('cust-address').value = '';
+            cart = [];
+            updateCartUI();
+            closeModal('order-form-modal');
+            document.getElementById('btn-final-submit').innerText = "অর্ডার চূড়ান্ত করুন";
+            document.getElementById('btn-final-submit').disabled = false;
+        }
+    </script>
+</body>
+</html>
